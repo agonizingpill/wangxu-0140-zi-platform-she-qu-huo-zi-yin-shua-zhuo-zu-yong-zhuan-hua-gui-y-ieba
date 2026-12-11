@@ -1,5 +1,5 @@
 """Operating permissions and route names for the service."""
-from domain import press_tables, desk_offers, offer_views, table_bookings, promotion_models
+from domain import press_tables, desk_offers, offer_views, table_bookings, promotion_models, shift_slips
 
 ALL = ('admin', 'operator', 'viewer')
 TEAM = ('admin', 'operator')
@@ -27,6 +27,8 @@ OPERATIONS = {
     'revisions-offer-view': (offer_views.revisions, TEAM),
     'get-offer-view': (offer_views.current, ALL),
     'mature-offer-views': (offer_views.evaluate, ALL),
+    'open-shift-slip': (shift_slips.open_slip, TEAM),
+    'get-shift-slip': (shift_slips.current, ALL),
     'register-desk-rental': (table_bookings.register, TEAM),
     'revise-desk-rental': (table_bookings.revise, TEAM),
     'withdraw-desk-rental': (table_bookings.withdraw, ADMIN),
@@ -45,3 +47,7 @@ OPERATIONS = {
 
 # Mutable evidence, revocations and revisions must be checked on every request.
 NO_REPLAY = frozenset(OPERATIONS)
+
+# Pure queries read committed state inside a read-only transaction and skip the
+# audit write, so repeated slip lookups stay within their latency budget.
+READONLY = frozenset({'get-shift-slip'})
